@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Parking System</title>
+    <style>
+        body { font-family: Arial; margin: 40px; }
+        table { border-collapse: collapse; width: 65%; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .available { color: green; font-weight: bold; }
+        .occupied { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h2>Smart Parking Management System</h2>
+
+    <h3>1. Park New Vehicle</h3>
+    <form action="/park" method="POST">
+        <input type="text" name="license_plate" placeholder="Plate No (e.g. LEA-123)" required>
+        <select name="slot_id" required>
+            {% for slot in slots %}
+                {% if slot.status == 'available' %}
+                    <option value="{{ slot.slot_id }}">{{ slot.slot_code }} ({{ slot.vehicle_type }} - Rs.{{ slot.hourly_rate }}/hr)</option>
+                {% endif %}
+            {% endfor %}
+        </select>
+        <button type="submit">Park Vehicle</button>
+    </form>
+
+    <h3>2. Parking Slots Status</h3>
+    <table>
+        <tr><th>Slot</th><th>Type</th><th>Rate</th><th>Status</th></tr>
+        {% for slot in slots %}
+        <tr>
+            <td>{{ slot.slot_code }}</td>
+            <td>{{ slot.vehicle_type }}</td>
+            <td>Rs. {{ slot.hourly_rate }}</td>
+            <td class="{{ slot.status }}">{{ slot.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h3>3. Active Parked Vehicles</h3>
+    <table>
+        <tr><th>Plate No</th><th>Slot</th><th>Entry Time (UTC)</th><th>Action</th></tr>
+        {% for s in sessions %}
+        <tr>
+            <td>{{ s.license_plate }}</td>
+            <td>{{ s.slot_code }}</td>
+            <td>{{ s.entry_time }}</td>
+            <td><a href="/exit/{{ s.session_id }}">Exit & Calculate Fee</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
